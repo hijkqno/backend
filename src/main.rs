@@ -12,12 +12,24 @@ async fn main() -> anyhow::Result<()> {
         config::load_configuration()?
     );
 
+    let profile: String = std::env::var("PROFILE")
+        .unwrap_or(String::from("PROD"));
+
     let app = Router::new()
         .route("/", get(|| async { "hello" }));
 
-    let listener = TcpListener::bind("127.0.0.1:8080").await?;
+    let addr: String = format!("{addr}:{port}",
+        addr = match profile.as_str() {
+            "DEV" => "127.0.0.1",
+            "PROD" => "0.0.0.0",
+            _ => panic!("invalid profile")
+        },
+        port = config.port
+    );
 
-    println!("Сервер запущен: http://127.0.0.1:8080");
+    let listener = TcpListener::bind(&addr).await?;
+
+    println!("Сервер запущен: http://{addr}");
 
     axum::serve(listener, app).await?;
 

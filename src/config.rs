@@ -6,6 +6,7 @@ use figment::{
 };
 
 #[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Settings {
     pub port: NonZeroU16
 }

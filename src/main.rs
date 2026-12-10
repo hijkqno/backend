@@ -27,6 +27,7 @@ async fn main() -> anyhow::Result<()> {
         .max_connections(config.database.max_connections.into())
         .connect(database_url.as_str())
         .await?;
+    println!("База данных подключена");
 
     let app = Router::new()
         .route("/", get(|| async { "hello" }));

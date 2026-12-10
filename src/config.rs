@@ -8,7 +8,20 @@ use figment::{
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Settings {
-    pub port: NonZeroU16
+    pub database: DatabaseSettings,
+    pub server: ServerSettings,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ServerSettings {
+    pub port: NonZeroU16,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DatabaseSettings {
+    
 }
 
 pub fn load_configuration() -> Result<Settings, figment::Error> {

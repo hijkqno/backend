@@ -27,7 +27,7 @@ async fn main() -> anyhow::Result<()> {
             Profile::Development => "127.0.0.1",
             Profile::Production => "0.0.0.0",
         },
-        port = config.port
+        port = config.server.port,
     );
 
     let listener = TcpListener::bind(&addr).await?;

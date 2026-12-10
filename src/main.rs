@@ -18,7 +18,7 @@ async fn main() -> anyhow::Result<()> {
     );
 
     let profile: Profile = load_profile()
-        .expect("invalid PROFILE");
+        .expect("invalid PROFILE in env");
 
     let database_url: String = std::env::var("DATABASE_URL")
         .expect("invalid DATABASE_URL");

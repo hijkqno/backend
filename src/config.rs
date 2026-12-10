@@ -1,4 +1,4 @@
-use std::num::{NonZeroU16, NonZeroU32};
+use std::{env::VarError, num::{NonZeroU16, NonZeroU32}};
 use serde::Deserialize;
 use figment::{
     providers::{Env, Format, Toml},
@@ -37,12 +37,21 @@ pub enum Profile {
     Development
 }
 
-pub fn load_profile() -> Option<Profile> {
-    let env: String = std::env::var("PROFILE").ok()?;
+const DEFAULT_PROFILE: Profile = Profile::Production;
+
+pub fn load_profile() -> Result<Profile, VarError> {
+    let env: Result<String, VarError> = std::env::var("PROFILE");
+    if let Err(e) = env {
+        return match e {
+            VarError::NotPresent => Ok(DEFAULT_PROFILE),
+            _ => Err(e)
+        }
+    }
+    let env: String = env.unwrap();
     let profile: Profile = match env.as_str() {
         "PROD" => Profile::Production,
         "DEV" => Profile::Development,
-        _ => return None,
+        _ => return Err(VarError::NotPresent),
     };
-    Some(profile)
+    Ok(profile)
 }

@@ -1,4 +1,4 @@
-use std::num::NonZeroU16;
+use std::num::{NonZeroU16, NonZeroU32};
 use serde::Deserialize;
 use figment::{
     providers::{Env, Format, Toml},
@@ -21,7 +21,7 @@ pub struct ServerSettings {
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct DatabaseSettings {
-    
+    pub max_connections: NonZeroU32,
 }
 
 pub fn load_configuration() -> Result<Settings, figment::Error> {

@@ -1,4 +1,5 @@
 use axum::{Router, routing::get};
+use sqlx::postgres::PgPoolOptions;
 use tokio::net::TcpListener;
 use std::sync::Arc;
 use backend::{
@@ -18,6 +19,14 @@ async fn main() -> anyhow::Result<()> {
 
     let profile: Profile = load_profile()
         .expect("invalid PROFILE");
+
+    let database_url: String = std::env::var("DATABASE_URL")
+        .expect("invalid DATABASE_URL");
+    
+    let pool = PgPoolOptions::new()
+        .max_connections(config.database.max_connections.into())
+        .connect(database_url.as_str())
+        .await?;
 
     let app = Router::new()
         .route("/", get(|| async { "hello" }));

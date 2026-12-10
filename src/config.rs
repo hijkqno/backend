@@ -25,7 +25,7 @@ pub enum Profile {
 }
 
 pub fn load_profile() -> Option<Profile> {
-    let env: String = std::env::var("APP_PROFILE").ok()?;
+    let env: String = std::env::var("PROFILE").ok()?;
     let profile: Profile = match env.as_str() {
         "PROD" => Profile::Production,
         "DEV" => Profile::Development,

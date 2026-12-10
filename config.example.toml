@@ -1,0 +1,7 @@
+# Server settings
+[server]
+port = 8080
+
+# Database settings
+[database]
+max_connections = 5

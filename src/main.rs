@@ -1,4 +1,5 @@
-use axum::{Router, routing::get};
+use tower_http::services::ServeDir;
+use axum::{Form, Router, routing::post};
 use sqlx::postgres::PgPoolOptions;
 use tokio::net::TcpListener;
 use std::sync::Arc;
@@ -30,7 +31,9 @@ async fn main() -> anyhow::Result<()> {
     println!("База данных подключена");
 
     let app = Router::new()
-        .route("/", get(|| async { "hello" }));
+        .route("/login", post(login))
+        .route("/register", post(register))
+        .fallback_service(ServeDir::new("static"));
 
     let addr: String = format!("{addr}:{port}",
         addr = match profile {
@@ -47,4 +50,25 @@ async fn main() -> anyhow::Result<()> {
     axum::serve(listener, app).await?;
 
     Ok(())
+}
+
+#[derive(Debug, serde::Deserialize)]
+struct UserLogin {
+    username: String,
+    password: String,
+}
+
+async fn login(Form(data): Form<UserLogin>) -> String {
+    todo!()
+}
+
+#[derive(Debug, serde::Deserialize)]
+struct UserRegister {
+    username: String,
+    email: String,
+    password: String,
+}
+
+async fn register(Form(data): Form<UserRegister>) -> String {
+    todo!()
 }

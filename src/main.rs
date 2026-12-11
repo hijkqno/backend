@@ -1,5 +1,5 @@
 use tower_http::services::ServeDir;
-use axum::{Form, Router, routing::post};
+use axum::{Form, Router, extract::State, routing::post};
 use sqlx::postgres::PgPoolOptions;
 use tokio::net::TcpListener;
 use std::sync::Arc;
@@ -9,6 +9,11 @@ use backend::{
         Profile, load_profile,
     }
 };
+
+struct AppState {
+    settings: Arc<Settings>,
+    pool: sqlx::Pool<sqlx::Postgres>,
+}
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
@@ -33,9 +38,15 @@ async fn main() -> anyhow::Result<()> {
     sqlx::migrate!().run(&pool).await?;
     println!("Миграции обновлены");
 
+    let app_state = Arc::new(AppState {
+        settings: config.clone(),
+        pool: pool,
+    });
+
     let app = Router::new()
         .route("/login", post(login))
         .route("/register", post(register))
+        .with_state(app_state)
         .fallback_service(ServeDir::new("static"));
 
     let addr: String = format!("{addr}:{port}",
@@ -61,7 +72,10 @@ struct UserLogin {
     password: String,
 }
 
-async fn login(Form(data): Form<UserLogin>) -> String {
+async fn login(
+    State(state): State<Arc<AppState>>,
+    Form(data): Form<UserLogin>,
+) -> String {
     todo!()
 }
 
@@ -72,6 +86,9 @@ struct UserRegister {
     password: String,
 }
 
-async fn register(Form(data): Form<UserRegister>) -> String {
+async fn register(
+    State(state): State<Arc<AppState>>,
+    Form(data): Form<UserRegister>,
+) -> String {
     todo!()
 }

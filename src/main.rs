@@ -30,6 +30,9 @@ async fn main() -> anyhow::Result<()> {
         .await?;
     println!("База данных подключена");
 
+    sqlx::migrate!().run(&pool).await?;
+    println!("Миграции обновлены");
+
     let app = Router::new()
         .route("/login", post(login))
         .route("/register", post(register))

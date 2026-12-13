@@ -106,6 +106,7 @@ dependencies = [
  "figment",
  "serde",
  "sqlx",
+ "thiserror",
  "tokio",
  "tower-http",
 ]

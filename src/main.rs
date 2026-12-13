@@ -72,6 +72,7 @@ struct UserLogin {
     password: String,
 }
 
+#[axum::debug_handler]
 async fn login(
     State(state): State<Arc<AppState>>,
     Form(data): Form<UserLogin>,
@@ -86,6 +87,7 @@ struct UserRegister {
     password: String,
 }
 
+#[axum::debug_handler]
 async fn register(
     State(state): State<Arc<AppState>>,
     Form(data): Form<UserRegister>,

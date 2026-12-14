@@ -1,5 +1,3 @@
-use tower_http::services::ServeDir;
-use axum::{Form, Router, extract::State, routing::post};
 use sqlx::postgres::PgPoolOptions;
 use tokio::net::TcpListener;
 use std::sync::Arc;
@@ -7,13 +5,11 @@ use backend::{
     config::{
         Settings, load_configuration,
         Profile, load_profile,
+    },
+    routes::{
+        AppState, create_router,
     }
 };
-
-struct AppState {
-    settings: Arc<Settings>,
-    pool: sqlx::Pool<sqlx::Postgres>,
-}
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
@@ -43,11 +39,7 @@ async fn main() -> anyhow::Result<()> {
         pool: pool,
     });
 
-    let app = Router::new()
-        .route("/login", post(login))
-        .route("/register", post(register))
-        .with_state(app_state)
-        .fallback_service(ServeDir::new("static"));
+    let app = create_router(app_state);
 
     let addr: String = format!("{addr}:{port}",
         addr = match profile {
@@ -64,33 +56,4 @@ async fn main() -> anyhow::Result<()> {
     axum::serve(listener, app).await?;
 
     Ok(())
-}
-
-#[derive(Debug, serde::Deserialize)]
-struct UserLogin {
-    username: String,
-    password: String,
-}
-
-#[axum::debug_handler]
-async fn login(
-    State(state): State<Arc<AppState>>,
-    Form(data): Form<UserLogin>,
-) -> String {
-    todo!()
-}
-
-#[derive(Debug, serde::Deserialize)]
-struct UserRegister {
-    username: String,
-    email: String,
-    password: String,
-}
-
-#[axum::debug_handler]
-async fn register(
-    State(state): State<Arc<AppState>>,
-    Form(data): Form<UserRegister>,
-) -> String {
-    todo!()
 }

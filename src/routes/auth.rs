@@ -27,10 +27,12 @@ pub async fn login(
     State(state): State<Arc<AppState>>,
     Form(data): Form<UserLogin>,
 ) -> Result<String, Error> {
-    let r = sqlx::query!(
-        "SELECT id, username, password FROM users WHERE username = $1;",
-        data.username,
-    ).fetch_optional(&state.pool).await?;
+    let r = sqlx::query_as::<_, UserLogin>(
+        "SELECT id, username, password FROM users WHERE username = $1;"
+    )
+    .bind(data.username)
+    .fetch_optional(&state.pool).await?;
+
     let Some(record) = r else {
         return Ok(String::from("user not found"))
     };
@@ -55,13 +57,14 @@ pub async fn register(
     State(state): State<Arc<AppState>>,
     Form(data): Form<UserRegister>,
 ) -> Result<String, Error> {
-    let result = sqlx::query!(
-        "INSERT INTO users (username, email, password) VALUES ($1, $2, $3)",
-        data.username,
-        data.email,
-        data.password
-    ).execute(&state.pool).await;
-    
+    let result = sqlx::query(
+        "INSERT INTO users (username, email, password) VALUES ($1, $2, $3)"
+    )
+    .bind(data.username)
+    .bind(data.email)
+    .bind(data.password)
+    .execute(&state.pool).await;
+
     match result {
         Ok(_) => {
             return Ok(String::from("created"))

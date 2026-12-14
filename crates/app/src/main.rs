@@ -55,7 +55,15 @@ async fn main() -> anyhow::Result<()> {
 
     tracing::info!("Сервер запущен: http://{addr}");
 
-    axum::serve(listener, app).await?;
+    axum::serve(listener, app)
+        .with_graceful_shutdown(shutdown_signal())
+        .await?;
 
+    tracing::info!("Сервер остановлен");
     Ok(())
+}
+
+async fn shutdown_signal() {
+    tokio::signal::ctrl_c()
+        .await.expect("He удалось установить обработчик Ctrl+C");
 }

@@ -1,4 +1,4 @@
-use axum::{Form, extract::State, response::IntoResponse};
+use axum::{Json, extract::State, http::StatusCode, response::IntoResponse};
 
 use super::AppState;
 use std::sync::Arc;
@@ -25,8 +25,8 @@ impl IntoResponse for Error {
 #[axum::debug_handler]
 pub async fn login(
     State(state): State<Arc<AppState>>,
-    Form(data): Form<UserLogin>,
-) -> Result<String, Error> {
+    Json(data): Json<UserLogin>,
+) -> Result<StatusCode, Error> {
     let r = sqlx::query_as::<_, UserLogin>(
         "SELECT id, username, password FROM users WHERE username = $1;"
     )
@@ -34,14 +34,14 @@ pub async fn login(
     .fetch_optional(&state.pool).await?;
 
     let Some(record) = r else {
-        return Ok(String::from("user not found"))
+        return Ok(StatusCode::UNAUTHORIZED)
     };
     
     // todo: !
     Ok(if record.password == data.password {
-        format!("yes")
+        StatusCode::OK
     } else {
-        format!("invalid password")
+        StatusCode::UNAUTHORIZED
     })
 }
 
@@ -55,8 +55,8 @@ pub struct UserRegister {
 #[axum::debug_handler]
 pub async fn register(
     State(state): State<Arc<AppState>>,
-    Form(data): Form<UserRegister>,
-) -> Result<String, Error> {
+    Json(data): Json<UserRegister>,
+) -> Result<StatusCode, Error> {
     let result = sqlx::query(
         "INSERT INTO users (username, email, password) VALUES ($1, $2, $3)"
     )
@@ -67,10 +67,10 @@ pub async fn register(
 
     match result {
         Ok(_) => {
-            return Ok(String::from("created"))
+            return Ok(StatusCode::CREATED) 
         },
         Err(sqlx::Error::Database(e)) if e.is_unique_violation() => {
-            Ok(String::from("пользователь уже есть"))
+            Ok(StatusCode::CONFLICT)
         },
         Err(e) => Err(e.into())
     }

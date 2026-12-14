@@ -14,7 +14,9 @@ serde = { version = "1.0.230", features = ["derive"] }
 tower-http = { version = "0.7.1", features = ["fs"] }
 tokio = { version = "1.54.1", features = ["full"] }
 axum = { version = "0.8.9", features = ["macros"] }
+tracing-subscriber = "0.3.24"
 thiserror = "2.0.21"
+tracing = "0.1.45"
 dotenvy = "0.15.7"
 anyhow = "1.0.105"
 

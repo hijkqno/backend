@@ -14,6 +14,9 @@ use config::{
 async fn main() -> anyhow::Result<()> {
     dotenvy::dotenv().ok();
 
+    tracing_subscriber::fmt()
+        .init();
+
     let config: Arc<Settings> = Arc::new(
         load_configuration()?
     );
@@ -28,10 +31,10 @@ async fn main() -> anyhow::Result<()> {
         .max_connections(config.database.max_connections.into())
         .connect(database_url.as_str())
         .await?;
-    println!("База данных подключена");
+    tracing::info!("База данных подключена");
 
     sqlx::migrate!("../../migrations").run(&pool).await?;
-    println!("Миграции обновлены");
+    tracing::info!("Миграции обновлены");
 
     let app_state = Arc::new(AppState {
         settings: config.clone(),
@@ -50,7 +53,7 @@ async fn main() -> anyhow::Result<()> {
 
     let listener = TcpListener::bind(&addr).await?;
 
-    println!("Сервер запущен: http://{addr}");
+    tracing::info!("Сервер запущен: http://{addr}");
 
     axum::serve(listener, app).await?;
 

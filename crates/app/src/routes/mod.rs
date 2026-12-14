@@ -4,7 +4,7 @@ pub mod auth;
 
 use axum::{Router, routing::post};
 use tower_http::services::ServeDir;
-use super::config::Settings;
+use config::Settings;
 use std::sync::Arc;
 
 pub struct AppState {

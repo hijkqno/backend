@@ -1,15 +1,14 @@
 use sqlx::postgres::PgPoolOptions;
 use tokio::net::TcpListener;
 use std::sync::Arc;
-use backend::{
-    config::{
-        Settings, load_configuration,
-        Profile, load_profile,
-    },
+use app::{
     routes::{
         AppState, create_router,
     }
 };
+use config::{
+    Settings, load_configuration,
+    Profile, load_profile};
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
@@ -31,7 +30,7 @@ async fn main() -> anyhow::Result<()> {
         .await?;
     println!("База данных подключена");
 
-    sqlx::migrate!().run(&pool).await?;
+    sqlx::migrate!("../../migrations").run(&pool).await?;
     println!("Миграции обновлены");
 
     let app_state = Arc::new(AppState {

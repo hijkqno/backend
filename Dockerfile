@@ -2,7 +2,7 @@ FROM rust:1-slim-bookworm AS builder
 WORKDIR /app
 
 COPY . .
-RUN cargo install --path crates/*
+RUN cargo install --path crates/app
 
 FROM debian:bookworm-slim
 

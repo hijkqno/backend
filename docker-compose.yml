@@ -1,0 +1,30 @@
+services:
+  backend:
+    image: ghcr.io/hijkqno/backend:latest
+    ports:
+      - "8080:8080/tcp"
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      PROFILE: ${PROFILE}
+    depends_on:
+      db:
+        condition: service_started
+        restart: true
+    volumes:
+      - ./config.toml:/app/config.toml
+      - ./static:/app/static
+  db:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    restart: unless-stopped
+
+
+volumes:
+  pgdata:
+

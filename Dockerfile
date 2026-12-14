@@ -7,5 +7,6 @@ RUN cargo install --path crates/app
 FROM debian:bookworm-slim
 
 WORKDIR /app
-COPY --from=builder /usr/local/cargo/bin/backend /usr/local/bin/backend
-CMD ["backend"]
+COPY --from=builder /usr/local/cargo/bin/app /usr/local/bin/app
+CMD ["app"]
+

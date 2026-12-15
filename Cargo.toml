@@ -21,4 +21,5 @@ dotenvy = "0.15.7"
 anyhow = "1.0.105"
 
 # Crates
+database = { path = "crates/database" }
 config = { path = "crates/config" }

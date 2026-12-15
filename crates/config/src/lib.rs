@@ -22,6 +22,7 @@ pub struct ServerSettings {
 #[serde(deny_unknown_fields)]
 pub struct DatabaseSettings {
     pub max_connections: NonZeroU32,
+    pub min_connections: NonZeroU32,
 }
 
 pub fn load_configuration() -> Result<Settings, figment::Error> {

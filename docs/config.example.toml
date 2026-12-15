@@ -5,3 +5,4 @@ port = 8080
 # Database settings
 [database]
 max_connections = 5
+min_connections = 2

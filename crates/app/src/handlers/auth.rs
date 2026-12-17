@@ -1,5 +1,5 @@
 use axum::{Json, extract::State, http::StatusCode};
-use crate::{AppState, Error};
+use crate::{AppState, error::BackendError};
 use std::sync::Arc;
 
 #[derive(Debug, serde::Deserialize, sqlx::FromRow)]
@@ -12,7 +12,7 @@ pub struct UserLogin {
 pub async fn login(
     State(state): State<Arc<AppState>>,
     Json(data): Json<UserLogin>,
-) -> Result<StatusCode, Error> {
+) -> Result<StatusCode, BackendError> {
     let r = sqlx::query_as::<_, UserLogin>(
         "SELECT id, username, password FROM users WHERE username = $1;"
     )
@@ -42,7 +42,7 @@ pub struct UserRegister {
 pub async fn register(
     State(state): State<Arc<AppState>>,
     Json(data): Json<UserRegister>,
-) -> Result<StatusCode, Error> {
+) -> Result<StatusCode, BackendError> {
     let result = sqlx::query(
         "INSERT INTO users (username, email, password) VALUES ($1, $2, $3)"
     )

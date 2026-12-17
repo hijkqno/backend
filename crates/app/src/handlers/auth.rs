@@ -1,25 +1,11 @@
-use axum::{Json, extract::State, http::StatusCode, response::IntoResponse};
-
-use super::AppState;
+use axum::{Json, extract::State, http::StatusCode};
+use crate::{AppState, Error};
 use std::sync::Arc;
-
-#[derive(Debug, thiserror::Error)]
-pub enum Error {
-    #[error(transparent)]
-    Database(#[from] sqlx::Error),
-
-}
 
 #[derive(Debug, serde::Deserialize, sqlx::FromRow)]
 pub struct UserLogin {
     username: String,
     password: String,
-}
-
-impl IntoResponse for Error {
-    fn into_response(self) -> axum::response::Response {
-        format!("Oops, something went wrong").into_response()
-    }
 }
 
 #[axum::debug_handler]

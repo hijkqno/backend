@@ -1,13 +1,12 @@
 use tokio::net::TcpListener;
 use std::sync::Arc;
 use app::{
-    handlers::{
-        AppState, create_router,
-    }
+    AppState, create_router,
 };
 use config::{
     Settings, load_configuration,
-    Profile, load_profile};
+    Profile, load_profile,
+};
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {

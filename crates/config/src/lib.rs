@@ -34,9 +34,9 @@ pub struct DatabaseSettings {
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct LoggingSettings {
-    enabled: bool,
+    pub enabled: bool,
     #[serde(deserialize_with = "drs::level_filter")]
-    level: LevelFilter,
+    pub level: LevelFilter,
 }
 
 pub fn load_configuration() -> Result<Settings, figment::Error> {

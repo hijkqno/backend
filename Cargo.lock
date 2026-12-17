@@ -204,6 +204,7 @@ dependencies = [
  "figment",
  "serde",
  "thiserror",
+ "tracing",
 ]
 
 [[package]]

@@ -1,5 +1,6 @@
 use std::{env, num::{NonZeroU16, NonZeroU32}};
-use serde::Deserialize;
+use tracing::level_filters::LevelFilter;
+use serde::{de, Deserializer, Deserialize};
 use figment::{
     providers::{Env, Format, Toml},
     Figment,
@@ -10,6 +11,7 @@ use figment::{
 pub struct Settings {
     pub database: DatabaseSettings,
     pub server: ServerSettings,
+    pub logging: LoggingSettings,
 }
 
 #[derive(Debug, Deserialize)]
@@ -23,6 +25,22 @@ pub struct ServerSettings {
 pub struct DatabaseSettings {
     pub max_connections: NonZeroU32,
     pub min_connections: NonZeroU32,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LoggingSettings {
+    enabled: bool,
+    #[serde(deserialize_with = "level_filter")]
+    level: LevelFilter,
+
+}
+
+fn level_filter<'de, D>(d: D) -> Result<LevelFilter, D::Error> 
+where D: Deserializer<'de> {
+    String::deserialize(d)?
+        .parse()
+        .map_err(de::Error::custom)
 }
 
 pub fn load_configuration() -> Result<Settings, figment::Error> {

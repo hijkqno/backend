@@ -1,7 +1,7 @@
 use tokio::net::TcpListener;
 use std::sync::Arc;
 use app::{
-    routes::{
+    handlers::{
         AppState, create_router,
     }
 };

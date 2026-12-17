@@ -17,7 +17,7 @@ pub enum Error {
 
 impl axum::response::IntoResponse for Error {
     fn into_response(self) -> axum::response::Response {
-        format!("Oops, something went wrong").into_response()
+        StatusCode::INTERNAL_SERVER_ERROR.into_response()
     }
 }
 

@@ -5,7 +5,9 @@ use app::{
 };
 use config::{
     Settings, load_configuration,
-    Profile, load_profile,
+    profile:: {
+        Profile, load_profile,
+    },
 };
 
 #[tokio::main]
